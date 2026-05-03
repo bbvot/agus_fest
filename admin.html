@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Los 21 de Agus</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Helvetica+Neue:wght@300;400;500;700&display=swap');
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: #000;
+            color: #fff;
+            padding: 50px 20px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 1.2rem;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-weight: 300;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 50px;
+        }
+
+        .stats-container {
+            display: flex;
+            gap: 40px;
+            margin-bottom: 50px;
+            border-top: 1px solid #222;
+            border-bottom: 1px solid #222;
+            padding: 30px 0;
+        }
+
+        .stat-box {
+            flex: 1;
+        }
+
+        .stat-box h2 {
+            font-size: 3rem;
+            font-weight: 300;
+            margin-bottom: 0;
+            line-height: 1;
+        }
+
+        .stat-box.yes h2 { color: #fff; }
+        .stat-box.no h2 { color: #555; }
+
+        .stat-box p {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #888;
+            margin-top: 10px;
+        }
+
+        .header-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .table-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #fff;
+            font-weight: 500;
+        }
+
+        .btn-text {
+            background: none;
+            border: none;
+            color: #666;
+            font-family: 'Helvetica Neue', sans-serif;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .btn-text:hover { color: #fff; }
+        .btn-text.danger:hover { color: #FF1D21; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 20px 0;
+            text-align: left;
+            border-bottom: 1px solid #111;
+        }
+
+        th {
+            color: #555;
+            font-weight: 300;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.75rem;
+            padding-bottom: 10px;
+        }
+
+        td { 
+            font-weight: 300; 
+            font-size: 1rem;
+            color: #ddd;
+        }
+        
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        .status-dot.si { background-color: #a6ec6b; }
+        .status-dot.no { background-color: #FF1D21; }
+
+        .btn-delete {
+            background: none;
+            color: #444;
+            border: none;
+            cursor: pointer;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: color 0.3s;
+        }
+        .btn-delete:hover { color: #FF1D21; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Dashboard RSVP</h1>
+        <p class="subtitle">Los 21 de Agus</p>
+
+        <div class="stats-container">
+            <div class="stat-box yes">
+                <h2 id="count-si">0</h2>
+                <p>Confirmados</p>
+            </div>
+            <div class="stat-box no">
+                <h2 id="count-no">0</h2>
+                <p>No Asisten</p>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <div class="table-title">Lista de Invitados</div>
+            <div>
+                <button class="btn-text" onclick="loadData()" style="margin-right: 15px;">Actualizar</button>
+                <button class="btn-text danger" onclick="clearData()">Borrar Todos</button>
+            </div>
+        </div>
+
+        <table id="guests-table">
+            <thead>
+                <tr>
+                        <th>Nombre</th>
+                        <th style="width: 100px;">Estado</th>
+                        <th style="width: 80px; text-align: right;">Acción</th>
+                    </tr>
+                </thead>
+                <tbody id="guests-body">
+                    <!-- Se llena con JS -->
+                </tbody>
+            </table>
+        </div>
+
+        <script>
+            function loadData() {
+                const dataStr = localStorage.getItem('agus_rsvps');
+                let guests = [];
+                if (dataStr) {
+                    guests = JSON.parse(dataStr);
+                }
+
+                const tbody = document.getElementById('guests-body');
+                tbody.innerHTML = '';
+                
+                let si = 0;
+                let no = 0;
+
+                guests.forEach((guest, index) => {
+                    if (guest.asistencia === 'si') si++;
+                    else no++;
+
+                    const tr = document.createElement('tr');
+                    
+                    const tdNombre = document.createElement('td');
+                    tdNombre.textContent = guest.nombre;
+                    
+                    const tdAsistencia = document.createElement('td');
+                    tdAsistencia.innerHTML = `<span class="status-dot ${guest.asistencia === 'si' ? 'si' : 'no'}"></span>` + (guest.asistencia === 'si' ? 'Sí' : 'No');
+                    
+                    const tdAccion = document.createElement('td');
+                    tdAccion.style.textAlign = 'right';
+                    const btnDelete = document.createElement('button');
+                    btnDelete.className = 'btn-delete';
+                    btnDelete.textContent = 'Quitar';
+                    btnDelete.onclick = () => deleteGuest(index);
+                    tdAccion.appendChild(btnDelete);
+
+                    tr.appendChild(tdNombre);
+                    tr.appendChild(tdAsistencia);
+                    tr.appendChild(tdAccion);
+                    tbody.appendChild(tr);
+                });
+
+            if (guests.length === 0) {
+                const tr = document.createElement('tr');
+                const td = document.createElement('td');
+                td.colSpan = 3;
+                td.textContent = "Todavía no hay confirmaciones.";
+                td.style.textAlign = 'center';
+                td.style.color = '#666';
+                tr.appendChild(td);
+                tbody.appendChild(tr);
+            }
+
+            document.getElementById('count-si').innerText = si;
+            document.getElementById('count-no').innerText = no;
+        }
+
+        function deleteGuest(index) {
+            if (confirm('¿Seguro que querés eliminar a este invitado?')) {
+                const dataStr = localStorage.getItem('agus_rsvps');
+                if (dataStr) {
+                    let guests = JSON.parse(dataStr);
+                    guests.splice(index, 1);
+                    localStorage.setItem('agus_rsvps', JSON.stringify(guests));
+                    loadData();
+                }
+            }
+        }
+
+        function clearData() {
+            if (confirm('¿ATENCIÓN: Esto borrará absolutamente TODOS los invitados de la lista. ¿Estás segura?')) {
+                localStorage.removeItem('agus_rsvps');
+                loadData();
+            }
+        }
+
+        // Cargar datos al iniciar
+        loadData();
+    </script>
+</body>
+</html>
